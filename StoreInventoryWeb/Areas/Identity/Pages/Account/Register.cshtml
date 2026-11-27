@@ -1,0 +1,106 @@
+﻿@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Реєстрація";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-logo">SM</div>
+
+        <h1 class="auth-title">Створення облікового запису</h1>
+
+        <p class="auth-description">
+            Зареєструйтеся в StockManager, щоб отримати доступ
+            до системи обліку товарів магазину.
+        </p>
+
+        <form id="registerForm"
+              asp-route-returnUrl="@Model.ReturnUrl"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"
+                 role="alert">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">
+                    Електронна пошта
+                </label>
+
+                <input asp-for="Input.Email"
+                       class="form-control"
+                       autocomplete="username"
+                       aria-required="true"
+                       placeholder="Введіть email" />
+
+                <span asp-validation-for="Input.Email"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">
+                    Пароль
+                </label>
+
+                <input asp-for="Input.Password"
+                       class="form-control"
+                       autocomplete="new-password"
+                       aria-required="true"
+                       placeholder="Створіть пароль" />
+
+                <span asp-validation-for="Input.Password"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Input.ConfirmPassword" class="form-label">
+                    Підтвердження пароля
+                </label>
+
+                <input asp-for="Input.ConfirmPassword"
+                       class="form-control"
+                       autocomplete="new-password"
+                       aria-required="true"
+                       placeholder="Повторіть пароль" />
+
+                <span asp-validation-for="Input.ConfirmPassword"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <button id="registerSubmit"
+                    type="submit"
+                    class="btn btn-primary auth-submit">
+                Зареєструватися
+            </button>
+
+        </form>
+
+        <div class="auth-links">
+            <p>
+                Уже маєте обліковий запис?
+                <a asp-page="./Login"
+                   asp-route-returnUrl="@Model.ReturnUrl">
+                    Увійти
+                </a>
+            </p>
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="auth-back">
+            Повернутися на головну
+        </a>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

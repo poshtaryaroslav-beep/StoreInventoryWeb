@@ -1,0 +1,108 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Вхід до системи";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-logo">SM</div>
+
+        <h1 class="auth-title">Вхід до системи</h1>
+
+        <p class="auth-description">
+            Увійдіть до свого облікового запису StockManager,
+            щоб отримати доступ до функцій системи.
+        </p>
+
+        <form id="account" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"
+                 role="alert">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">
+                    Електронна пошта
+                </label>
+
+                <input asp-for="Input.Email"
+                       class="form-control"
+                       autocomplete="username"
+                       aria-required="true"
+                       placeholder="Введіть email" />
+
+                <span asp-validation-for="Input.Email"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">
+                    Пароль
+                </label>
+
+                <input asp-for="Input.Password"
+                       class="form-control"
+                       autocomplete="current-password"
+                       aria-required="true"
+                       placeholder="Введіть пароль" />
+
+                <span asp-validation-for="Input.Password"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input"
+                       asp-for="Input.RememberMe" />
+
+                <label class="form-check-label"
+                       asp-for="Input.RememberMe">
+                    Запам'ятати мене
+                </label>
+            </div>
+
+            <button id="login-submit"
+                    type="submit"
+                    class="btn btn-primary auth-submit">
+                Увійти
+            </button>
+
+        </form>
+
+        <div class="auth-links">
+            <a id="forgot-password"
+               asp-page="./ForgotPassword">
+                Забули пароль?
+            </a>
+
+            <p>
+                Ще не маєте облікового запису?
+                <a asp-page="./Register"
+                   asp-route-returnUrl="@Model.ReturnUrl">
+                    Зареєструватися
+                </a>
+            </p>
+
+            <a id="resend-confirmation"
+               asp-page="./ResendEmailConfirmation">
+                Повторно надіслати підтвердження email
+            </a>
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="auth-back">
+            Повернутися на головну
+        </a>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

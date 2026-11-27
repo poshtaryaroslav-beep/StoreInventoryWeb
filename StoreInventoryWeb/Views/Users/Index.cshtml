@@ -1,0 +1,142 @@
+﻿@model IEnumerable<StoreInventoryWeb.Models.UserViewModel>
+
+@{
+    ViewData["Title"] = "Користувачі";
+
+    bool isMainAdmin = ViewBag.IsMainAdmin == true;
+    string currentUserId = ViewBag.CurrentUserId as string ?? "";
+}
+
+<div class="page-heading mb-4">
+    <h1>Користувачі системи</h1>
+    <p>Перегляд облікових записів та управління ролями користувачів.</p>
+</div>
+
+<div class="content-card">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-1">Список користувачів</h4>
+            <p class="text-muted mb-0">
+                Усього користувачів: <strong>@Model.Count()</strong>
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle users-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Поточна роль</th>
+                    <th>Управління роллю</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    bool isCurrentUser = user.Id == currentUserId;
+                    bool isProtected = user.IsMainAdmin || isCurrentUser;
+                    bool isOtherAdmin = user.Role == "Admin";
+
+                    <tr>
+                        <td class="fw-semibold">
+                            @user.Email
+                        </td>
+
+                        <td>
+                            @if (user.IsMainAdmin)
+                            {
+                                <span class="badge bg-dark">
+                                    Головний адміністратор
+                                </span>
+                            }
+                            else if (user.Role == "Admin")
+                            {
+                                <span class="badge bg-primary">
+                                    Адміністратор
+                                </span>
+                            }
+                            else if (user.Role == "Viewer")
+                            {
+                                <span class="badge bg-info text-dark">
+                                    Користувач
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    Без ролі
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (isProtected)
+                            {
+                                <span class="text-muted">
+                                    <i>Захищений обліковий запис</i>
+                                </span>
+                            }
+                            else if (isOtherAdmin && !isMainAdmin)
+                            {
+                                <span class="text-muted">
+                                    <i>Доступно лише головному адміністратору</i>
+                                </span>
+                            }
+                            else
+                            {
+                                <form asp-action="ChangeRole"
+                                      method="post"
+                                      class="d-flex align-items-center gap-2">
+
+                                    <input type="hidden"
+                                           name="userId"
+                                           value="@user.Id" />
+
+                                    <select name="newRole"
+                                            class="form-select"
+                                            style="width: 180px;">
+
+                                        <option value="None"
+                                                selected="@(user.Role == "Без ролі")">
+                                            Без ролі
+                                        </option>
+
+                                        <option value="Viewer"
+                                                selected="@(user.Role == "Viewer")">
+                                            Користувач
+                                        </option>
+
+                                        @if (isMainAdmin)
+                                        {
+                                            <option value="Admin"
+                                                    selected="@(user.Role == "Admin")">
+                                                Адміністратор
+                                            </option>
+                                        }
+                                    </select>
+
+                                    <button type="submit"
+                                            class="btn btn-primary btn-sm">
+                                        Зберегти
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            Користувачів поки немає.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

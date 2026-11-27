@@ -1,0 +1,215 @@
+﻿@model IEnumerable<StoreInventoryWeb.Models.Product>
+
+@{
+    ViewData["Title"] = "Товари";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="products-header">
+    <div>
+        <h1>Товари магазину</h1>
+        <p class="text-muted">
+            Перегляд та управління асортиментом магазину.
+        </p>
+    </div>
+
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            + Додати товар
+        </a>
+    }
+</div>
+
+<div class="filter-panel">
+    <div class="filter-heading">
+        <div>
+            <h4>Пошук та фільтрація</h4>
+            <p class="text-muted">Знайдіть потрібний товар або відсортуйте список.</p>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="get">
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Назва товару</label>
+                <input type="text"
+                       name="searchString"
+                       value="@ViewBag.SearchString"
+                       class="form-control"
+                       placeholder="Введіть назву товару..." />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Категорія</label>
+                <select name="categoryId"
+                        asp-items="ViewBag.Categories"
+                        class="form-select">
+                    <option value="">Усі категорії</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Сортування</label>
+                <select name="sortOrder" class="form-select">
+                    <option value=""
+                            selected="@(ViewBag.SortOrder == null || ViewBag.SortOrder == "")">
+                        Назва (А–Я)
+                    </option>
+
+                    <option value="name_desc"
+                            selected="@(ViewBag.SortOrder == "name_desc")">
+                        Назва (Я–А)
+                    </option>
+
+                    <option value="price_asc"
+                            selected="@(ViewBag.SortOrder == "price_asc")">
+                        Ціна (від дешевих)
+                    </option>
+
+                    <option value="price_desc"
+                            selected="@(ViewBag.SortOrder == "price_desc")">
+                        Ціна (від дорогих)
+                    </option>
+
+                    <option value="quantity_asc"
+                            selected="@(ViewBag.SortOrder == "quantity_asc")">
+                        Кількість (за зростанням)
+                    </option>
+
+                    <option value="quantity_desc"
+                            selected="@(ViewBag.SortOrder == "quantity_desc")">
+                        Кількість (за спаданням)
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-12 filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    Знайти товари
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Скинути фільтри
+                </a>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<div class="products-table-panel">
+
+    <div class="products-table-heading">
+        <div>
+            <h4>Список товарів</h4>
+            <p class="text-muted mb-0">
+                Знайдено товарів:
+                <strong>@Model.Count()</strong>
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Назва товару</th>
+                    <th>Ціна</th>
+                    <th>Кількість</th>
+                    <th>Категорія</th>
+
+                    @if (isAdmin)
+                    {
+                        <th>Дії</th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr class="@(product.Quantity == 0 ? "product-out-of-stock" : product.Quantity <= 5 ? "product-low-stock" : "")">
+
+                        <td class="product-name">
+                            @product.Name
+                        </td>
+
+                        <td class="product-price">
+                            @product.Price.ToString("N2") грн
+                        </td>
+
+                        <td>
+                            @if (product.Quantity == 0)
+                            {
+                                <span class="badge bg-danger">
+                                    Немає в наявності
+                                </span>
+                            }
+                            else if (product.Quantity <= 5)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    @product.Quantity — Малий залишок
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="quantity-normal">
+                                    @product.Quantity
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <span class="category-label">
+                                @product.Category?.Name
+                            </span>
+                        </td>
+
+                        @if (isAdmin)
+                        {
+                            <td class="product-actions">
+                                <a asp-action="Edit"
+                                   asp-route-id="@product.ProductID"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Редагувати
+                                </a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@product.ProductID"
+                                      method="post"
+                                      class="d-inline">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Ви впевнені, що хочете видалити цей товар?');">
+                                        Видалити
+                                    </button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="@(isAdmin ? 5 : 4)"
+                            class="text-center py-5">
+                            <div class="empty-products">
+                                <div class="empty-products-icon">📦</div>
+                                <h5>Товарів не знайдено</h5>
+                                <p class="text-muted mb-0">
+                                    Спробуйте змінити параметри пошуку або скинути фільтри.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+</div>

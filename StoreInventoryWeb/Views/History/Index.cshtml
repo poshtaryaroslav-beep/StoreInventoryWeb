@@ -1,0 +1,114 @@
+﻿@model IEnumerable<StoreInventoryWeb.Models.ProductHistory>
+
+@{
+    ViewData["Title"] = "Історія змін";
+}
+
+<div class="page-heading mb-4">
+    <h1 class="fw-bold">Історія змін товарів</h1>
+    <p class="text-muted">
+        Перегляд усіх операцій додавання, редагування та видалення товарів.
+    </p>
+</div>
+
+<div class="history-card">
+
+    <div class="history-card-header">
+        <div>
+            <h4 class="fw-bold mb-1">Журнал операцій</h4>
+            <p class="text-muted mb-0">
+                Усього записів: <strong>@Model.Count()</strong>
+            </p>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table history-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Користувач</th>
+                        <th>Дія</th>
+                        <th>Товар</th>
+                        <th>Деталі</th>
+                        <th>Дата та час</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                @item.UserName
+                            </td>
+
+                            <td>
+                                @if (item.Action == "Додавання")
+                                {
+                                    <span class="badge bg-success">
+                                        @item.Action
+                                    </span>
+                                }
+                                else if (item.Action == "Редагування")
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        @item.Action
+                                    </span>
+                                }
+                                else if (item.Action == "Видалення")
+                                {
+                                    <span class="badge bg-danger">
+                                        @item.Action
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @item.Action
+                                    </span>
+                                }
+                            </td>
+
+                            <td class="fw-semibold">
+                                @item.ProductName
+                            </td>
+
+                            <td class="history-details">
+                                @item.Details
+                            </td>
+
+                            <td class="history-date">
+                                @item.Date.ToString("dd.MM.yyyy")
+                                <span>
+                                    @item.Date.ToString("HH:mm:ss")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-history">
+            <div class="empty-history-icon">📋</div>
+            <h5 class="fw-bold">Історія поки порожня</h5>
+            <p class="text-muted mb-0">
+                Тут з'являтимуться записи після додавання,
+                редагування або видалення товарів.
+            </p>
+        </div>
+    }
+
+    <div class="history-footer">
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Повернутися на головну
+        </a>
+    </div>
+
+</div>

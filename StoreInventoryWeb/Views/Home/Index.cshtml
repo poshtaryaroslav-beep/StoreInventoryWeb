@@ -1,0 +1,198 @@
+﻿@model IEnumerable<StoreInventoryWeb.Models.Product>
+
+@{
+    ViewData["Title"] = "Головна";
+    bool isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+@if (!isAuthenticated)
+{
+    <div class="welcome-section text-center">
+        <div class="welcome-icon">
+            <span>SM</span>
+        </div>
+
+        <h1>Вітаємо у StockManager!</h1>
+
+        <p class="welcome-description">
+            Система обліку товарів магазину допоможе зручно
+            керувати асортиментом, контролювати залишки
+            та переглядати статистику.
+        </p>
+
+        <div class="welcome-features">
+            <div class="welcome-feature">
+                <span class="feature-icon">📦</span>
+                <h5>Облік товарів</h5>
+                <p>Зручний перегляд товарів, цін та кількості.</p>
+            </div>
+
+            <div class="welcome-feature">
+                <span class="feature-icon">📊</span>
+                <h5>Статистика</h5>
+                <p>Аналіз асортименту та залишків магазину.</p>
+            </div>
+
+            <div class="welcome-feature">
+                <span class="feature-icon">🔐</span>
+                <h5>Безпека</h5>
+                <p>Розмежування доступу за ролями користувачів.</p>
+            </div>
+        </div>
+
+        <a asp-area="Identity"
+           asp-page="/Account/Login"
+           class="btn btn-primary btn-lg mt-3">
+            Увійти до системи
+        </a>
+
+        <p class="text-muted mt-3">
+            Щоб отримати доступ до функцій системи, увійдіть у свій обліковий запис.
+        </p>
+    </div>
+}
+else
+{
+    <div class="dashboard-header">
+        <div>
+            <h1>Панель керування</h1>
+            <p class="text-muted">
+                Вітаємо, @User.Identity?.Name!
+                Ось основна інформація про магазин.
+            </p>
+        </div>
+
+        <span class="role-label">
+            @(isAdmin ? "Адміністратор" : "Користувач")
+        </span>
+    </div>
+
+    <div class="row g-4 mt-2">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon blue">📦</div>
+                <h4>Товари</h4>
+                <p>Перегляд асортименту, цін, кількості та категорій.</p>
+                <a asp-controller="Products"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    Переглянути
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="dashboard-card-icon cyan">📊</div>
+                <h4>Статистика</h4>
+                <p>Перегляд показників та аналіз товарів магазину.</p>
+                <a asp-controller="Products"
+                   asp-action="Statistics"
+                   class="btn btn-info">
+                    Переглянути
+                </a>
+            </div>
+        </div>
+
+        @if (isAdmin)
+        {
+            <div class="col-md-6 col-xl-3">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-icon green">👥</div>
+                    <h4>Користувачі</h4>
+                    <p>Перегляд облікових записів та управління ролями.</p>
+                    <a asp-controller="Users"
+                       asp-action="Index"
+                       class="btn btn-success">
+                        Керувати
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="dashboard-card">
+                    <div class="dashboard-card-icon orange">📋</div>
+                    <h4>Історія змін</h4>
+                    <p>Перегляд операцій додавання, редагування та видалення.</p>
+                    <a asp-controller="History"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Переглянути
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="dashboard-section mt-5 mb-5">
+            <div class="section-heading">
+                <div>
+                    <h2>Потрібно поповнити</h2>
+                    <p class="text-muted">
+                        Товари, залишок яких становить 5 одиниць або менше.
+                    </p>
+                </div>
+
+                <span class="stock-count">@Model.Count() товарів</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Назва товару</th>
+                            <th>Категорія</th>
+                            <th>Ціна</th>
+                            <th>Кількість</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model)
+                        {
+                            <tr class="@(product.Quantity == 0 ? "table-danger" : "table-warning")">
+                                <td class="fw-semibold">@product.Name</td>
+                                <td>@product.Category?.Name</td>
+                                <td>@product.Price.ToString("N2") грн</td>
+                                <td>@product.Quantity</td>
+                                <td>
+                                    @if (product.Quantity == 0)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Немає в наявності
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Малий залишок
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="btn btn-primary mt-3">
+                Перейти до всіх товарів
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-section mt-5">
+            <h4>Залишки товарів</h4>
+            <p class="text-muted mb-0">
+                Наразі немає товарів, які потребують поповнення.
+            </p>
+        </div>
+    }
+}

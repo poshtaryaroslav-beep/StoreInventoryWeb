@@ -1,0 +1,92 @@
+﻿@model StoreInventoryWeb.Models.Product
+
+@{
+    ViewData["Title"] = "Редагування товару";
+}
+
+<div class="page-heading mb-4">
+    <h1 class="fw-bold">Редагування товару</h1>
+    <p class="text-muted">
+        Змініть інформацію про товар та збережіть оновлення.
+    </p>
+</div>
+
+<div class="form-card">
+    <div class="form-card-header">
+        <h4 class="fw-bold mb-1">Інформація про товар</h4>
+        <p class="text-muted mb-0">
+            Відредагуйте необхідні характеристики товару.
+        </p>
+    </div>
+
+    <form asp-action="Edit" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger">
+        </div>
+
+        <input type="hidden" asp-for="ProductID" />
+
+        <div class="mb-4">
+            <label asp-for="Name" class="form-label fw-semibold">
+                Назва товару
+            </label>
+            <input asp-for="Name"
+                   class="form-control"
+                   placeholder="Введіть назву товару" />
+            <span asp-validation-for="Name"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <label asp-for="Price" class="form-label fw-semibold">
+                    Ціна (грн)
+                </label>
+                <input asp-for="Price"
+                       type="number"
+                       min="0"
+                       step="0.01"
+                       class="form-control" />
+                <span asp-validation-for="Price"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <label asp-for="Quantity" class="form-label fw-semibold">
+                    Кількість
+                </label>
+                <input asp-for="Quantity"
+                       type="number"
+                       min="0"
+                       class="form-control" />
+                <span asp-validation-for="Quantity"
+                      class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="CategoryID" class="form-label fw-semibold">
+                Категорія
+            </label>
+            <select asp-for="CategoryID"
+                    asp-items="ViewBag.Categories"
+                    class="form-select">
+                <option value="">Оберіть категорію</option>
+            </select>
+            <span asp-validation-for="CategoryID"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Зберегти зміни
+            </button>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Скасувати
+            </a>
+        </div>
+
+    </form>
+</div>

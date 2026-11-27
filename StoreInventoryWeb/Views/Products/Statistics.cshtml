@@ -1,0 +1,238 @@
+﻿@using StoreInventoryWeb.Models
+
+@{
+    ViewData["Title"] = "Статистика магазину";
+
+    var mostExpensive = ViewBag.MostExpensive as Product;
+    var cheapest = ViewBag.Cheapest as Product;
+}
+
+<h1 class="mb-4">Статистика магазину</h1>
+
+<div class="row g-4">
+
+    <!-- Загальна кількість товарів -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h5 class="text-muted">Всього товарів</h5>
+                <h2 class="text-primary">
+                    @ViewBag.TotalProducts
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кількість одиниць на складі -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h5 class="text-muted">Одиниць на складі</h5>
+                <h2 class="text-success">
+                    @ViewBag.TotalQuantity
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кількість категорій -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h5 class="text-muted">Категорій</h5>
+                <h2 class="text-info">
+                    @ViewBag.TotalCategories
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Загальна вартість товарів -->
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="text-muted">
+                    Загальна вартість товарів на складі
+                </h5>
+
+                <h2 class="text-success">
+                    @(((decimal)ViewBag.TotalValue).ToString("N2")) грн
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Найдорожчий товар -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h5 class="text-muted">Найдорожчий товар</h5>
+
+                @if (mostExpensive != null)
+                {
+                    <h4>@mostExpensive.Name</h4>
+                    <h3 class="text-success">
+                        @mostExpensive.Price.ToString("N2") грн
+                    </h3>
+                }
+                else
+                {
+                    <p>Товарів поки немає.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Найдешевший товар -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h5 class="text-muted">Найдешевший товар</h5>
+
+                @if (cheapest != null)
+                {
+                    <h4>@cheapest.Name</h4>
+                    <h3 class="text-primary">
+                        @cheapest.Price.ToString("N2") грн
+                    </h3>
+                }
+                else
+                {
+                    <p>Товарів поки немає.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm mt-4 mb-4">
+    <div class="card-body">
+        <h3 class="text-center mb-4">
+            Розподіл товарів за категоріями
+        </h3>
+
+        <div style="max-width: 600px; margin: auto;">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4 mb-4">
+    <div class="card-body">
+        <h3 class="text-center mb-4">
+            Кількість одиниць товару за категоріями
+        </h3>
+
+        <div style="max-width: 800px; margin: auto;">
+            <canvas id="quantityChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 mb-4">
+    <a asp-action="Index" class="btn btn-secondary">
+        Назад до товарів
+    </a>
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const labels = @Html.Raw(
+                    System.Text.Json.JsonSerializer.Serialize(ViewBag.CategoryLabels)
+            );
+
+    const counts = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(ViewBag.CategoryCounts)
+        );
+
+    const ctx = document.getElementById('categoryChart');
+
+        new Chart(ctx, {
+            type: 'pie',
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: 'Кількість товарів',
+                    data: counts,
+
+                    backgroundColor: [
+                        '#0d6efd',
+                        '#198754',
+                        '#ffc107',
+                        '#dc3545',
+                        '#0dcaf0',
+                        '#6f42c1'
+                    ],
+
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+
+        const quantityLabels = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(ViewBag.QuantityLabels)
+        );
+
+    const quantityCounts = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(ViewBag.QuantityCounts)
+        );
+
+    const quantityCtx = document.getElementById('quantityChart');
+
+        new Chart(quantityCtx, {
+            type: 'bar',
+
+            data: {
+                labels: quantityLabels,
+
+                datasets: [{
+                    label: 'Одиниць товару на складі',
+                    data: quantityCounts,
+
+                    backgroundColor: '#198754',
+                    borderColor: '#146c43',
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+
+    </script>
+}
